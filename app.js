@@ -31,11 +31,12 @@ app.post("/api/sensor", async (req, res) => {
 app.post("/test-sms", async (req, res) => {
     const { to, body } = req.body ?? {};
 
-    if (typeof to !== "string" || !/^\+[1-9]\d{1,14}$/.test(to) ||
-        typeof body !== "string" || body.trim().length === 0 || body.length > 1600) {
+    // Omitted values use the defaults inside the SMS module.
+    if ((to !== undefined && (typeof to !== "string" || !/^\+[1-9]\d{1,14}$/.test(to))) ||
+        (body !== undefined && (typeof body !== "string" || body.trim().length === 0 || body.length > 1600))) {
         return res.status(400).json({
             success: false,
-            message: "Provide a recipient in international format (starting with +) and a message of 1–1600 characters."
+            message: "If supplied, use a recipient in international format (starting with +) and a message of 1–1600 characters."
         });
     }
 

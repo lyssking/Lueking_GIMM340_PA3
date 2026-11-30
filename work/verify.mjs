@@ -48,6 +48,7 @@ registerHooks({
 process.env.TWILIO_ACCOUNT_SID = "TEST_SID";
 process.env.TWILIO_AUTH_TOKEN = "TEST_TOKEN";
 process.env.TWILIO_PHONE_NUMBER = "+12025550100";
+process.env.MY_PHONE_NUMBER = "+12025550102";
 
 const smsModule = await import("../twilio.js");
 assert.deepEqual(Object.keys(smsModule), ["sendSMS"]);
@@ -76,11 +77,11 @@ function request(path, method = "GET", body) {
 }
 function post(path, body) { return request(path, "POST", body); }
 {
-    for (const input of [{}, { to: "bad", body: "hello" }, { to: "+12025550101", body: " " },
+    for (const input of [{ to: "bad", body: "hello" }, { to: "+12025550101", body: " " },
+        { to: null }, { to: "" }, { body: null }, { body: "" },
         { to: "+12025550101", body: 42 }, { to: "+12025550101", body: "x".repeat(1601) }]) {
         assert.equal((await post("/test-sms", input)).status, 400);
     }
-    assert.equal((await request("/test-sms", "POST")).status, 400);
     assert.equal(calls.length, 0);
 
     const response = await post("/test-sms", { to: "+12025550101", body: "Test message" });
@@ -89,6 +90,29 @@ function post(path, body) { return request(path, "POST", body); }
         success: true, message: "SMS submitted successfully.", sid: "SIMULATED_MESSAGE"
     });
     assert.deepEqual(calls[0], { to: "+12025550101", from: "+12025550100", body: "Test message" });
+
+    const defaultMessage = { to: "+12025550102", from: "+12025550100", body: "sms_internal_alerts" };
+    assert.equal((await request("/test-sms", "POST")).status, 200);
+    assert.deepEqual(calls.at(-1), defaultMessage);
+    assert.equal((await post("/test-sms", {})).status, 200);
+    assert.deepEqual(calls.at(-1), defaultMessage);
+    await smsModule.sendSMS();
+    assert.deepEqual(calls.at(-1), defaultMessage);
+    assert.equal((await post("/test-sms", { to: "+12025550103" })).status, 200);
+    assert.deepEqual(calls.at(-1), { ...defaultMessage, to: "+12025550103" });
+    assert.equal((await post("/test-sms", { body: "Alternate message" })).status, 200);
+    assert.deepEqual(calls.at(-1), { ...defaultMessage, body: "Alternate message" });
+
+    delete process.env.MY_PHONE_NUMBER;
+    const beforeMissingRecipient = calls.length;
+    assert.equal((await request("/test-sms", "POST")).status, 500);
+    assert.equal(calls.length, beforeMissingRecipient);
+    assert.equal((await post("/test-sms", { to: "+12025550103" })).status, 200);
+    process.env.MY_PHONE_NUMBER = "invalid";
+    const beforeInvalidRecipient = calls.length;
+    assert.equal((await request("/test-sms", "POST")).status, 500);
+    assert.equal(calls.length, beforeInvalidRecipient);
+    process.env.MY_PHONE_NUMBER = "+12025550102";
 
     rejectSMS = true;
     const failed = await post("/test-sms", { to: "+12025550101", body: "Test failure" });
@@ -138,5 +162,5 @@ function post(path, body) { return request(path, "POST", body); }
     const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url)));
     const lock = JSON.parse(await readFile(new URL("../package-lock.json", import.meta.url)));
     assert.deepEqual(pkg.dependencies, lock.packages[""].dependencies);
-    console.log("PASS: module exports, simulated SMS success/failure, sensor validation and parameterized inserts, database failures/configuration, no automatic SMS, and dependency consistency.");
+    console.log("PASS: default SMS recipient/template, optional overrides, missing/invalid recipient handling, simulated SMS success/failure, sensor inserts/validation, database configuration/failures, and dependency consistency.");
 }
