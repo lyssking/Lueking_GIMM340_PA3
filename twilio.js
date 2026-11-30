@@ -9,8 +9,7 @@ async function sendSMS(to, body) {
         throw new Error("Missing Twilio environment variables.");
     }
 
-    // Initialize only when an SMS is requested; keep the client private.
-    client ??= twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN);
+client ??= twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN);
     const message = await client.messages.create({
         body: body,
         from: TWILIO_PHONE_NUMBER,

@@ -55,7 +55,7 @@ app.post("/test-sms", async (req, res) => {
     }
 });
 
-// Importing the app for checks should not start a server.
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     app.listen(3000, () => {
         console.log("Server running on port 3000");
