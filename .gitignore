@@ -1,7 +1,7 @@
-node_modules/
 .env
 .env.*
 !.env.example
+node_modules/
 arduino_secrets.h
 *.pem
 *.key

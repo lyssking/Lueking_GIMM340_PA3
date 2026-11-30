@@ -1,23 +1,20 @@
 {
-  "name": "express",
+  "name": "luekingpa5",
   "version": "1.0.0",
   "description": "",
-  "homepage": "https://github.com/lyssking/Lueking_GIMM340_PA3#readme",
-  "bugs": {
-    "url": "https://github.com/lyssking/Lueking_GIMM340_PA3/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/lyssking/Lueking_GIMM340_PA3.git"
-  },
-  "type": "commonjs",
-  "main": "index.js",
+  "type": "module",
+  "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node app.js",
+    "test": "node work/verify.mjs"
   },
   "dependencies": {
-    "dotenv": "^18.0.6",
-    "express": "^5.2.1",
-    "mysql2": "^3.24.5"
+    "express": "^5.3.0",
+    "express-validator": "^7.3.2",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.0",
+    "dotenv": "^16.6.1",
+    "twilio": "^4.15.0"
+
   }
 }

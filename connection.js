@@ -1,10 +1,5 @@
-const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
-const mysql = require('mysql2/promise');
-
-for (const name of ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME']) {
-    if (!process.env[name]) throw new Error(`Missing database setting: ${name}`);
-}
+import "dotenv/config";
+import mysql from "mysql2/promise";
 
 let connection = null;
 
@@ -13,11 +8,16 @@ async function getConnection() {
         return connection;
     }
 
+    const { DB_HOST, DB_USER, DB_PASSWORD, DB_NAME } = process.env;
+    if (!DB_HOST || !DB_USER || DB_PASSWORD === undefined || !DB_NAME) {
+        throw new Error("Missing database environment variables.");
+    }
+
     connection = await mysql.createConnection({
-        host: process.env.DB_HOST,
-        user: process.env.DB_USER,
-        password: process.env.DB_PASSWORD,
-        database: process.env.DB_NAME,
+        host: DB_HOST,
+        user: DB_USER,
+        password: DB_PASSWORD,
+        database: DB_NAME,
         port: Number(process.env.DB_PORT || 3306)
     });
 
@@ -53,6 +53,4 @@ async function query(sql, params) {
     }
 }
 
-module.exports = {
-    query
-}
+export { query };
