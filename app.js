@@ -1,12 +1,27 @@
 import "dotenv/config";
 import express from "express";
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
 import { sendSMS } from "./twilio.js";
-import { insertSensorData } from "./sensor.js";
+import {
+    insertSensorData,
+    getSensorSummary,
+    getSensorReadings
+} from "./sensor.js";
 
 const app = express();
 
 app.use(express.json());
+app.use(express.static(
+    fileURLToPath(new URL("./public", import.meta.url)),
+    { index: false }
+));
+app.get("/", (req, res) => {
+    res.sendFile(
+        fileURLToPath(
+            new URL("./public/index.html", import.meta.url)
+        )
+    );
+});
 
 app.post("/api/sensor", async (req, res) => {
     const {
@@ -99,6 +114,48 @@ app.post("/test-sms", async (req, res) => {
         res.status(500).json({
             success: false,
             message: "SMS submission failed."
+        });
+    }
+});
+
+app.get("/api/summary", async (req, res) => {
+    try {
+        const results = await getSensorSummary();
+        res.json(results);
+    } catch (error) {
+        console.error(error.code ?? "Database error");
+
+        res.status(500).json({
+            error: "Unable to retrieve summary"
+        });
+    }
+});
+
+app.get("/api/readings", async (req, res) => {
+    const scenario = req.query.scenario ?? "all";
+
+    const validScenarios = [
+        "all",
+        "normal",
+        "low_light",
+        "intrusion",
+        "combined_hazard"
+    ];
+
+    if (!validScenarios.includes(scenario)) {
+        return res.status(400).json({
+            error: "Invalid scenario"
+        });
+    }
+
+    try {
+        const results = await getSensorReadings(scenario);
+        res.json(results);
+    } catch (error) {
+        console.error(error.code ?? "Database error");
+
+        res.status(500).json({
+            error: "Unable to retrieve readings"
         });
     }
 });
