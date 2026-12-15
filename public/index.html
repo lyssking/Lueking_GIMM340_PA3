@@ -1,70 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>ZoneGuard Dashboard</title>
 
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7"></script>
     <script src="dashboard.js" defer></script>
 </head>
 
 <body>
 
-    <header>
+    <header class="text-center">
         <h1>ZONEGUARD</h1>
         <p>Industrial Proximity and Visibility Monitoring</p>
     </header>
 
-    <main>
+    <main class="container py-4">
 
         <p id="status" role="status">Loading sensor data...</p>
 
-        <section class="stats">
-            <div class="card">
-                <h3>Total Readings</h3>
-                <span id="totalReadings">0</span>
+        <section class="row g-3 mb-4 stats">
+
+            <div class="col-6 col-lg-3">
+                <div class="card h-100">
+                    <h3>Total Readings</h3>
+                    <span id="totalReadings">0</span>
+                </div>
             </div>
 
-            <div class="card">
-                <h3>Intrusion Readings</h3>
-                <span id="intrusionCount">0</span>
+            <div class="col-6 col-lg-3">
+                <div class="card h-100">
+                    <h3>Intrusion Readings</h3>
+                    <span id="intrusionCount">0</span>
+                </div>
             </div>
 
-            <div class="card">
-                <h3>Low Light Readings</h3>
-                <span id="lowLightCount">0</span>
+            <div class="col-6 col-lg-3">
+                <div class="card h-100">
+                    <h3>Low Light Readings</h3>
+                    <span id="lowLightCount">0</span>
+                </div>
             </div>
 
-            <div class="card">
-                <h3>Combined Hazard</h3>
-                <span id="hazardCount">0</span>
+            <div class="col-6 col-lg-3">
+                <div class="card h-100">
+                    <h3>Combined Hazard</h3>
+                    <span id="hazardCount">0</span>
+                </div>
             </div>
+
         </section>
 
-        <section class="charts">
-            <div class="card">
-                <h2>Average Light by Scenario</h2>
-                <div class="chart-container">
-                    <canvas id="lightChart"></canvas>
+        <section class="row g-3 mb-4">
+
+            <div class="col-12 col-lg-6">
+                <div class="card h-100">
+                    <h2>Average Light by Scenario</h2>
+
+                    <div class="chart-container">
+                        <canvas id="lightChart"></canvas>
+                    </div>
                 </div>
             </div>
 
-            <div class="card">
-                <h2>Distribution of Conditions</h2>
-                <div class="chart-container">
-                    <canvas id="scenarioChart"></canvas>
+            <div class="col-12 col-lg-6">
+                <div class="card h-100">
+                    <h2>Distribution of Conditions</h2>
+
+                    <div class="chart-container">
+                        <canvas id="scenarioChart"></canvas>
+                    </div>
                 </div>
             </div>
+
         </section>
 
         <section class="card">
+
             <h2>Sensor History</h2>
 
-            <div class="controls">
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+
                 <label for="scenarioFilter">Scenario:</label>
-                <select id="scenarioFilter">
+
+                <select id="scenarioFilter" class="form-select">
                     <option value="all">All Scenarios</option>
                     <option value="normal">Normal</option>
                     <option value="low_light">Low Light</option>
@@ -73,10 +100,12 @@
                 </select>
 
                 <label for="sensorFilter">Sensor:</label>
-                <select id="sensorFilter">
+
+                <select id="sensorFilter" class="form-select">
                     <option value="distance_cm">Distance</option>
                     <option value="light_level">Light Level</option>
                 </select>
+
             </div>
 
             <p id="historyStatus"></p>
@@ -84,13 +113,15 @@
             <div class="chart-container">
                 <canvas id="historyChart"></canvas>
             </div>
+
         </section>
 
     </main>
 
-    <footer>
+    <footer class="text-center">
         ZoneGuard | GIMM 340 IoT Final Project
     </footer>
 
 </body>
+
 </html>
