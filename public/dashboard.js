@@ -13,23 +13,22 @@ const labels = [
 ];
 
 const colors = [
-    "#52ad80",
-    "#e4b64c",
-    "#eb8a45",
-    "#d95c59"
+    "#849675",
+    "#c4ae78",
+    "#b58059",
+    "#8c5146"
 ];
+
+Chart.defaults.color = "#353b32";
+Chart.defaults.borderColor = "#c8cbb8";
 
 let historyChart;
 
-
-// Get data from the server
 async function getData(url) {
     const response = await fetch(url);
     return response.json();
 }
 
-
-// Create the two static charts
 async function loadSummary() {
 
     const data = await getData("/api/summary");
@@ -44,7 +43,6 @@ async function loadSummary() {
         return Number(reading?.avg_light || 0);
     });
 
-    // Update statistics
     document.getElementById("totalReadings").textContent =
         counts.reduce((total, count) => total + count, 0);
 
@@ -52,8 +50,6 @@ async function loadSummary() {
     document.getElementById("intrusionCount").textContent = counts[2];
     document.getElementById("hazardCount").textContent = counts[3];
 
-
-    // Static chart 1: Average light by scenario
     new Chart(document.getElementById("lightChart"), {
         type: "bar",
         data: {
@@ -66,15 +62,14 @@ async function loadSummary() {
         }
     });
 
-
-    // Static chart 2: Scenario distribution
     new Chart(document.getElementById("scenarioChart"), {
         type: "doughnut",
         data: {
             labels: labels,
             datasets: [{
                 data: counts,
-                backgroundColor: colors
+                backgroundColor: colors,
+                borderColor: "#f7f4eb"
             }]
         }
     });
@@ -83,8 +78,6 @@ async function loadSummary() {
         "Sensor data loaded successfully.";
 }
 
-
-// Create the dynamic chart
 async function loadHistory() {
 
     const scenario =
@@ -97,7 +90,6 @@ async function loadHistory() {
         `/api/readings?scenario=${scenario}`
     );
 
-    // Display readings in chronological order
     data.reverse();
 
     const times = data.map(row =>
@@ -110,7 +102,6 @@ async function loadHistory() {
         ? "Distance (cm)"
         : "Light Level";
 
-    // Remove the previous chart before updating
     if (historyChart) {
         historyChart.destroy();
     }
@@ -123,7 +114,8 @@ async function loadHistory() {
                 datasets: [{
                     label: sensorLabel,
                     data: values,
-                    borderColor: "#52ad80",
+                    borderColor: "#46543e",
+                    backgroundColor: "#849675",
                     pointRadius: 0
                 }]
             }
@@ -134,15 +126,11 @@ async function loadHistory() {
         `Displaying ${data.length} readings.`;
 }
 
-
-// Update the dynamic chart when the user changes a filter
 document.getElementById("scenarioFilter")
     .addEventListener("change", loadHistory);
 
 document.getElementById("sensorFilter")
     .addEventListener("change", loadHistory);
 
-
-// Load everything when the page opens
 loadSummary();
 loadHistory();
