@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZoneGuard Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7"></script>
+    <script src="dashboard.js" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <h1>ZONEGUARD</h1>
+        <p>Industrial Proximity and Visibility Monitoring</p>
+    </header>
+
+    <main>
+
+        <p id="status" role="status">Loading sensor data...</p>
+
+        <section class="stats">
+            <div class="card">
+                <h3>Total Readings</h3>
+                <span id="totalReadings">0</span>
+            </div>
+
+            <div class="card">
+                <h3>Intrusion Readings</h3>
+                <span id="intrusionCount">0</span>
+            </div>
+
+            <div class="card">
+                <h3>Low Light Readings</h3>
+                <span id="lowLightCount">0</span>
+            </div>
+
+            <div class="card">
+                <h3>Combined Hazard</h3>
+                <span id="hazardCount">0</span>
+            </div>
+        </section>
+
+        <section class="charts">
+            <div class="card">
+                <h2>Average Light by Scenario</h2>
+                <div class="chart-container">
+                    <canvas id="lightChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Distribution of Conditions</h2>
+                <div class="chart-container">
+                    <canvas id="scenarioChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Sensor History</h2>
+
+            <div class="controls">
+                <label for="scenarioFilter">Scenario:</label>
+                <select id="scenarioFilter">
+                    <option value="all">All Scenarios</option>
+                    <option value="normal">Normal</option>
+                    <option value="low_light">Low Light</option>
+                    <option value="intrusion">Intrusion</option>
+                    <option value="combined_hazard">Combined Hazard</option>
+                </select>
+
+                <label for="sensorFilter">Sensor:</label>
+                <select id="sensorFilter">
+                    <option value="distance_cm">Distance</option>
+                    <option value="light_level">Light Level</option>
+                </select>
+            </div>
+
+            <p id="historyStatus"></p>
+
+            <div class="chart-container">
+                <canvas id="historyChart"></canvas>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        ZoneGuard | GIMM 340 IoT Final Project
+    </footer>
+
+</body>
+</html>
